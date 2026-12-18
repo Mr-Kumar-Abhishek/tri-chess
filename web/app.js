@@ -15,6 +15,7 @@
   let selectedCell = null;
   let legalTargets = new Set();
   let mySeat = null; // null = hotseat, 0/1/2 = locked PvP seat
+  let boardRotation = 0; // 0, 120, or 240 degrees
   let roomCode = null;
   let peer = null;
   let conns = [];
@@ -134,6 +135,10 @@
     }
 
     boardSvg.innerHTML = '';
+    const boardGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    boardGroup.setAttribute('transform', `rotate(${boardRotation})`);
+    boardSvg.appendChild(boardGroup);
+
     for (let s = 0; s < 3; s++) {
       for (let r = 0; r < 4; r++) {
         for (let f = 0; f < 8; f++) {
@@ -150,7 +155,7 @@
           poly.setAttribute('stroke-width', '1');
           poly.setAttribute('class', 'cell-poly');
           poly.addEventListener('click', () => onCellClick(id));
-          boardSvg.appendChild(poly);
+          boardGroup.appendChild(poly);
 
           const packed = wasm.tc_cell(id);
           if (packed !== 0) {
@@ -159,12 +164,15 @@
             const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
             txt.setAttribute('x', cx.toFixed(1));
             txt.setAttribute('y', cy.toFixed(1));
+            if (boardRotation !== 0) {
+              txt.setAttribute('transform', `rotate(${-boardRotation} ${cx.toFixed(1)} ${cy.toFixed(1)})`);
+            }
             txt.setAttribute('class', 'piece-glyph');
             txt.setAttribute('fill', PLAYER_FILL[owner]);
             txt.setAttribute('stroke', PLAYER_STROKE[owner]);
             txt.setAttribute('stroke-width', '0.7');
             txt.textContent = GLYPHS[kind] || '?';
-            boardSvg.appendChild(txt);
+            boardGroup.appendChild(txt);
           } else if (legalTargets.has(id)) {
             const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
             dot.setAttribute('cx', cx.toFixed(1));
@@ -172,7 +180,7 @@
             dot.setAttribute('r', '4');
             dot.setAttribute('fill', 'rgba(14,17,23,0.55)');
             dot.style.pointerEvents = 'none';
-            boardSvg.appendChild(dot);
+            boardGroup.appendChild(dot);
           }
         }
       }
@@ -231,6 +239,7 @@
   function setupPvpRoom(code, seat) {
     roomCode = code;
     mySeat = seat;
+    boardRotation = seat * 120;
     const pvpInfo = document.getElementById('pvpInfo');
     pvpInfo.classList.remove('hidden');
     document.getElementById('roomCode').textContent = code;
@@ -305,10 +314,16 @@
       setupPvpRoom(params.get('room'), seat);
     } else if (params.get('seat') && params.get('moves')) {
       mySeat = Math.min(2, Math.max(0, parseInt(params.get('seat'), 10) || 0));
+      boardRotation = mySeat * 120;
     }
 
     render();
   }
+
+  document.getElementById('btnRotate')?.addEventListener('click', () => {
+    boardRotation = (boardRotation + 120) % 360;
+    render();
+  });
 
   document.getElementById('btnCreateRoom').addEventListener('click', () => {
     const code = `TRI-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;

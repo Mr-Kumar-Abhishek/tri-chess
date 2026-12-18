@@ -172,10 +172,14 @@ pub extern "C" fn tc_move_to(i: u32) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Mutex;
     use tri_chess_core::cell_id;
+
+    static TEST_LOCK: Mutex<()> = Mutex::new(());
 
     #[test]
     fn wasm_ffi_boots_and_plays_three_way_opening() {
+        let _guard = TEST_LOCK.lock().unwrap();
         tc_init();
         assert_eq!(tc_turn(), 0);
         assert_eq!(tc_winner(), -1);
@@ -186,5 +190,16 @@ mod tests {
         assert_eq!(tc_make_move(from, to), 1);
         assert_eq!(tc_turn(), 1);
         assert_eq!(tc_move_count(), 1);
+    }
+
+    #[test]
+    fn wasm_ffi_exposes_check_mask_and_rejects_illegal_moves() {
+        let _guard = TEST_LOCK.lock().unwrap();
+        tc_init();
+        assert_eq!(tc_check_mask(), 0);
+        assert_eq!(tc_eliminated_mask(), 0);
+        // Illegal move from empty square returns 0 and preserves turn.
+        assert_eq!(tc_make_move(u32::from(cell_id(0, 2, 4)), u32::from(cell_id(0, 3, 4))), 0);
+        assert_eq!(tc_turn(), 0);
     }
 }

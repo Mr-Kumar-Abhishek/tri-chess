@@ -18,6 +18,10 @@ body {
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
+  overflow-x: hidden;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .topbar {
@@ -229,4 +233,38 @@ body {
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 10px 14px;
+  }
+  .brand h1 { font-size: 17px; }
+  .nav-links {
+    width: 100%;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .workspace {
+    margin: 10px auto;
+    padding: 0 10px 24px;
+    gap: 12px;
+  }
+  .board-panel, .card {
+    padding: 12px 10px;
+    border-radius: 10px;
+  }
+  .turn-banner {
+    position: sticky;
+    top: 6px;
+    z-index: 10;
+    font-size: 14px;
+  }
+  .btn, .copy-row input {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .piece-glyph {
+    font-size: 17px;
+  }
 }

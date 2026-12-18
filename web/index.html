@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Tri-Chess — 3-Player Hexagonal Chess (Rust + WASM)</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
@@ -34,6 +36,7 @@
         <span class="badge white" id="badge0">White</span>
         <span class="badge crimson" id="badge1">Crimson</span>
         <span class="badge obsidian" id="badge2">Obsidian</span>
+        <button id="btnRotate" class="btn small" type="button" title="Rotate board 120°">↻ Rotate</button>
       </div>
     </section>
 

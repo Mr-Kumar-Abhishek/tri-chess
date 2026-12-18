@@ -521,4 +521,196 @@ mod tests {
         assert!(g.eliminated[Player::Crimson as usize]);
         assert_eq!(g.winner, Some(Player::White));
     }
+
+    #[test]
+    fn knight_check_must_be_captured_or_evaded() {
+        let mut g = GameState::new();
+        g.cells = [None; NUM_CELLS];
+        g.turn = Player::White;
+        g.cells[cell_id(0, 0, 4) as usize] = Some(Piece::new(Player::White, PieceKind::King));
+        g.cells[cell_id(0, 0, 0) as usize] = Some(Piece::new(Player::White, PieceKind::Rook));
+        // Crimson Knight on (0, 2, 3) checks White King at (0, 0, 4).
+        g.cells[cell_id(0, 2, 3) as usize] = Some(Piece::new(Player::Crimson, PieceKind::Knight));
+        g.cells[cell_id(1, 0, 4) as usize] = Some(Piece::new(Player::Crimson, PieceKind::King));
+        g.cells[cell_id(2, 0, 4) as usize] = Some(Piece::new(Player::Obsidian, PieceKind::King));
+        g.in_check[Player::White as usize] = true;
+
+        assert!(g.is_king_in_check(Player::White));
+        // Rook on (0, 0, 0) cannot make an unrelated move while King is in Knight check.
+        assert!(!g.make_move(cell_id(0, 0, 0), cell_id(0, 1, 0)));
+        // White King can evade to (0, 0, 3).
+        assert!(g.make_move(cell_id(0, 0, 4), cell_id(0, 0, 3)));
+        assert!(!g.is_king_in_check(Player::White));
+    }
+
+    #[test]
+    fn bishop_check_across_seam_and_rosette_vertex() {
+        let mut g = GameState::new();
+        g.cells = [None; NUM_CELLS];
+        g.cells[cell_id(0, 0, 4) as usize] = Some(Piece::new(Player::White, PieceKind::King));
+        g.cells[cell_id(0, 3, 3) as usize] = Some(Piece::new(Player::White, PieceKind::Bishop));
+        // Crimson King on (1, 3, 3) is attacked via rosette center vertex.
+        g.cells[cell_id(1, 3, 3) as usize] = Some(Piece::new(Player::Crimson, PieceKind::King));
+        // Obsidian King on (2, 2, 4) is not on (2, 3, 3), so test both rosette & seam.
+        g.cells[cell_id(2, 0, 4) as usize] = Some(Piece::new(Player::Obsidian, PieceKind::King));
+
+        assert!(g.is_king_in_check(Player::Crimson));
+        assert!(!g.is_king_in_check(Player::Obsidian));
+
+        // Now test regular diagonal seam crossing: White Bishop at (0, 3, 2) -> (2, 3, 4) -> (2, 2, 3).
+        g.cells[cell_id(0, 3, 3) as usize] = None;
+        g.cells[cell_id(0, 3, 2) as usize] = Some(Piece::new(Player::White, PieceKind::Bishop));
+        g.cells[cell_id(2, 0, 4) as usize] = None;
+        g.cells[cell_id(2, 2, 3) as usize] = Some(Piece::new(Player::Obsidian, PieceKind::King));
+        assert!(g.is_king_in_check(Player::Obsidian));
+    }
+
+    #[test]
+    fn queen_check_and_block_or_capture_resolution() {
+        let mut g = GameState::new();
+        g.cells = [None; NUM_CELLS];
+        g.turn = Player::White;
+        g.cells[cell_id(0, 0, 4) as usize] = Some(Piece::new(Player::White, PieceKind::King));
+        g.cells[cell_id(0, 1, 2) as usize] = Some(Piece::new(Player::White, PieceKind::Rook));
+        g.cells[cell_id(0, 3, 4) as usize] = Some(Piece::new(Player::Crimson, PieceKind::Queen));
+        g.cells[cell_id(1, 0, 4) as usize] = Some(Piece::new(Player::Crimson, PieceKind::King));
+        g.cells[cell_id(2, 0, 4) as usize] = Some(Piece::new(Player::Obsidian, PieceKind::King));
+
+        assert!(g.is_king_in_check(Player::White));
+        // Interposing the Rook at (0, 1, 4) resolves the Queen check.
+        assert!(g.make_move(cell_id(0, 1, 2), cell_id(0, 1, 4)));
+        assert!(!g.is_king_in_check(Player::White));
+    }
+
+    #[test]
+    fn pawn_check_diagonal_and_promotion_check() {
+        let mut g = GameState::new();
+        g.cells = [None; NUM_CELLS];
+        g.turn = Player::White;
+        g.cells[cell_id(0, 0, 4) as usize] = Some(Piece::new(Player::White, PieceKind::King));
+        // White Pawn in Crimson wing at (1, 1, 2) advancing toward (1, 0, 2) where it promotes to Queen and checks (1, 0, 5).
+        g.cells[cell_id(1, 1, 2) as usize] = Some(Piece::new(Player::White, PieceKind::Pawn));
+        g.cells[cell_id(1, 0, 5) as usize] = Some(Piece::new(Player::Crimson, PieceKind::King));
+        g.cells[cell_id(2, 0, 4) as usize] = Some(Piece::new(Player::Obsidian, PieceKind::King));
+
+        assert!(!g.is_king_in_check(Player::Crimson));
+        assert!(g.make_move(cell_id(1, 1, 2), cell_id(1, 0, 2)));
+        assert_eq!(
+            g.cells[cell_id(1, 0, 2) as usize],
+            Some(Piece::new(Player::White, PieceKind::Queen))
+        );
+        assert!(g.in_check[Player::Crimson as usize]);
+
+        // Direct diagonal Pawn check: Crimson Pawn at (0, 1, 3) checks White King at (0, 0, 4) (since Crimson pawn forward in sector 0 is -1).
+        g.cells[cell_id(0, 1, 3) as usize] = Some(Piece::new(Player::Crimson, PieceKind::Pawn));
+        assert!(g.is_king_in_check(Player::White));
+    }
+
+    #[test]
+    fn absolute_pin_prevents_exposing_own_king() {
+        let mut g = GameState::new();
+        g.cells = [None; NUM_CELLS];
+        g.turn = Player::White;
+        g.cells[cell_id(0, 0, 4) as usize] = Some(Piece::new(Player::White, PieceKind::King));
+        g.cells[cell_id(0, 1, 4) as usize] = Some(Piece::new(Player::White, PieceKind::Rook));
+        g.cells[cell_id(0, 3, 4) as usize] = Some(Piece::new(Player::Crimson, PieceKind::Rook));
+        g.cells[cell_id(1, 0, 4) as usize] = Some(Piece::new(Player::Crimson, PieceKind::King));
+        g.cells[cell_id(2, 0, 4) as usize] = Some(Piece::new(Player::Obsidian, PieceKind::King));
+
+        // Pinned Rook cannot move sideways off file 4.
+        assert!(!g.make_move(cell_id(0, 1, 4), cell_id(0, 1, 5)));
+        // Pinned Rook can capture the pinner along file 4.
+        assert!(g.make_move(cell_id(0, 1, 4), cell_id(0, 3, 4)));
+    }
+
+    #[test]
+    fn discovered_check_sets_opponent_in_check() {
+        let mut g = GameState::new();
+        g.cells = [None; NUM_CELLS];
+        g.turn = Player::White;
+        g.cells[cell_id(0, 0, 4) as usize] = Some(Piece::new(Player::White, PieceKind::King));
+        g.cells[cell_id(0, 2, 4) as usize] = Some(Piece::new(Player::White, PieceKind::Rook));
+        g.cells[cell_id(0, 3, 4) as usize] = Some(Piece::new(Player::White, PieceKind::Knight));
+        g.cells[cell_id(1, 1, 3) as usize] = Some(Piece::new(Player::Crimson, PieceKind::King));
+        g.cells[cell_id(2, 0, 4) as usize] = Some(Piece::new(Player::Obsidian, PieceKind::King));
+
+        assert!(!g.is_king_in_check(Player::Crimson));
+        // Moving the Knight out of (0, 3, 4) discovers Rook check across seam to (1, 3, 3) -> (1, 1, 3).
+        assert!(g.make_move(cell_id(0, 3, 4), cell_id(0, 1, 5)));
+        assert!(g.in_check[Player::Crimson as usize]);
+    }
+
+    #[test]
+    fn double_check_requires_king_move_only() {
+        let mut g = GameState::new();
+        g.cells = [None; NUM_CELLS];
+        g.turn = Player::White;
+        g.cells[cell_id(0, 0, 4) as usize] = Some(Piece::new(Player::White, PieceKind::King));
+        g.cells[cell_id(0, 1, 0) as usize] = Some(Piece::new(Player::White, PieceKind::Rook));
+        // Double check from Crimson Rook (0, 3, 4) + Crimson Knight (0, 2, 3).
+        g.cells[cell_id(0, 3, 4) as usize] = Some(Piece::new(Player::Crimson, PieceKind::Rook));
+        g.cells[cell_id(0, 2, 3) as usize] = Some(Piece::new(Player::Crimson, PieceKind::Knight));
+        g.cells[cell_id(1, 0, 4) as usize] = Some(Piece::new(Player::Crimson, PieceKind::King));
+        g.cells[cell_id(2, 0, 4) as usize] = Some(Piece::new(Player::Obsidian, PieceKind::King));
+
+        // Blocking the Rook with White Rook at (0, 1, 4) fails because Knight still checks.
+        assert!(!g.make_move(cell_id(0, 1, 0), cell_id(0, 1, 4)));
+        // King moving to (0, 0, 3) escapes both checks.
+        assert!(g.make_move(cell_id(0, 0, 4), cell_id(0, 0, 3)));
+    }
+
+    #[test]
+    fn three_way_simultaneous_check_from_both_opponents() {
+        let mut g = GameState::new();
+        g.cells = [None; NUM_CELLS];
+        g.turn = Player::Crimson;
+        g.cells[cell_id(0, 0, 4) as usize] = Some(Piece::new(Player::White, PieceKind::King));
+        g.cells[cell_id(1, 0, 4) as usize] = Some(Piece::new(Player::Crimson, PieceKind::King));
+        g.cells[cell_id(2, 0, 4) as usize] = Some(Piece::new(Player::Obsidian, PieceKind::King));
+        // Both White Rook (1, 0, 0) and Obsidian Rook (1, 2, 4) check Crimson King at (1, 0, 4).
+        g.cells[cell_id(1, 0, 0) as usize] = Some(Piece::new(Player::White, PieceKind::Rook));
+        g.cells[cell_id(1, 2, 4) as usize] = Some(Piece::new(Player::Obsidian, PieceKind::Rook));
+
+        assert!(g.is_king_in_check(Player::Crimson));
+        // Moving along rank 0 stays in White Rook check; moving along file 4 stays in Obsidian Rook check.
+        assert!(!g.make_move(cell_id(1, 0, 4), cell_id(1, 0, 5)));
+        assert!(!g.make_move(cell_id(1, 0, 4), cell_id(1, 1, 4)));
+        // Diagonal step to (1, 1, 5) escapes both Rooks.
+        assert!(g.make_move(cell_id(1, 0, 4), cell_id(1, 1, 5)));
+        assert!(!g.is_king_in_check(Player::Crimson));
+    }
+
+    #[test]
+    fn king_cannot_move_into_check_or_adjacent_enemy_king() {
+        let mut g = GameState::new();
+        g.cells = [None; NUM_CELLS];
+        g.turn = Player::White;
+        g.cells[cell_id(0, 1, 4) as usize] = Some(Piece::new(Player::White, PieceKind::King));
+        g.cells[cell_id(0, 3, 4) as usize] = Some(Piece::new(Player::Crimson, PieceKind::King));
+        g.cells[cell_id(2, 0, 4) as usize] = Some(Piece::new(Player::Obsidian, PieceKind::King));
+
+        // White King cannot step to (0, 2, 4) adjacent to Crimson King.
+        assert!(!g.make_move(cell_id(0, 1, 4), cell_id(0, 2, 4)));
+        // White King can step back to (0, 0, 4).
+        assert!(g.make_move(cell_id(0, 1, 4), cell_id(0, 0, 4)));
+    }
+
+    #[test]
+    fn three_player_checkmate_eliminates_one_and_continues_match() {
+        let mut g = GameState::new();
+        g.cells = [None; NUM_CELLS];
+        g.turn = Player::White;
+        g.cells[cell_id(0, 0, 4) as usize] = Some(Piece::new(Player::White, PieceKind::King));
+        g.cells[cell_id(1, 0, 0) as usize] = Some(Piece::new(Player::Crimson, PieceKind::King));
+        g.cells[cell_id(1, 2, 0) as usize] = Some(Piece::new(Player::White, PieceKind::Rook));
+        g.cells[cell_id(1, 1, 2) as usize] = Some(Piece::new(Player::White, PieceKind::Queen));
+        // Obsidian is still alive with a King.
+        g.cells[cell_id(2, 0, 4) as usize] = Some(Piece::new(Player::Obsidian, PieceKind::King));
+
+        assert!(g.make_move(cell_id(1, 1, 2), cell_id(1, 1, 0)));
+        assert!(g.eliminated[Player::Crimson as usize]);
+        assert!(g.winner.is_none());
+        // Crimson's turn is skipped and Obsidian moves next.
+        assert_eq!(g.turn, Player::Obsidian);
+    }
 }
