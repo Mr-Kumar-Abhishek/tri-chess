@@ -92,11 +92,11 @@ impl GameState {
         let pseudo_count = self.pseudo_moves_from(from, piece, &mut pseudo);
         let mut legal_count = 0usize;
         for &to in &pseudo[..pseudo_count] {
-            if !self.leaves_king_in_check(from, to, piece.player) {
-                if !contains_cell(&out[..legal_count], to) {
-                    out[legal_count] = to;
-                    legal_count += 1;
-                }
+            if !self.leaves_king_in_check(from, to, piece.player)
+                && !contains_cell(&out[..legal_count], to)
+            {
+                out[legal_count] = to;
+                legal_count += 1;
             }
         }
         legal_count
@@ -135,10 +135,10 @@ impl GameState {
             }
         }
         // If a king is captured directly (e.g. in custom test setups), eliminate that player.
-        if let Some(captured) = self.cells[to as usize] {
-            if captured.kind == PieceKind::King {
-                self.eliminate_player(captured.player);
-            }
+        if let Some(captured) = self.cells[to as usize]
+            && captured.kind == PieceKind::King
+        {
+            self.eliminate_player(captured.player);
         }
         self.cells[to as usize] = Some(piece);
     }
@@ -147,10 +147,10 @@ impl GameState {
         self.eliminated[p as usize] = true;
         self.in_check[p as usize] = false;
         for cell in &mut self.cells {
-            if let Some(piece) = cell {
-                if piece.player == p {
-                    *cell = None;
-                }
+            if let Some(piece) = cell
+                && piece.player == p
+            {
+                *cell = None;
             }
         }
     }
@@ -170,11 +170,9 @@ impl GameState {
             if self.eliminated[cur as usize] {
                 continue;
             }
-            if !self.player_has_any_legal_move(cur) {
-                if self.in_check[cur as usize] {
-                    self.eliminate_player(cur);
-                    continue;
-                }
+            if !self.player_has_any_legal_move(cur) && self.in_check[cur as usize] {
+                self.eliminate_player(cur);
+                continue;
             }
             break;
         }
@@ -195,13 +193,13 @@ impl GameState {
     fn player_has_any_legal_move(&self, p: Player) -> bool {
         let mut out = [0u8; NUM_CELLS];
         for idx in 0..NUM_CELLS {
-            if let Some(piece) = self.cells[idx] {
-                if piece.player == p {
-                    let mut clone = self.clone();
-                    clone.turn = p;
-                    if clone.legal_moves_from(idx as u8, &mut out) > 0 {
-                        return true;
-                    }
+            if let Some(piece) = self.cells[idx]
+                && piece.player == p
+            {
+                let mut clone = self.clone();
+                clone.turn = p;
+                if clone.legal_moves_from(idx as u8, &mut out) > 0 {
+                    return true;
                 }
             }
         }
@@ -238,10 +236,11 @@ impl GameState {
 
     fn find_king(&self, player: Player) -> Option<CellId> {
         for (idx, cell) in self.cells.iter().enumerate() {
-            if let Some(p) = cell {
-                if p.player == player && p.kind == PieceKind::King {
-                    return Some(idx as u8);
-                }
+            if let Some(p) = cell
+                && p.player == player
+                && p.kind == PieceKind::King
+            {
+                return Some(idx as u8);
             }
         }
         None
@@ -263,35 +262,34 @@ impl GameState {
                     -1
                 };
                 // 1 step forward
-                if let Some((step1, _, _)) = step_ortho(from, forward, 0) {
-                    if self.cells[step1 as usize].is_none() {
-                        push_unique(out, &mut count, step1);
-                        // 2 steps from starting pawn rank
-                        if c.sector == (piece.player as u8) && c.rank == 1 {
-                            if let Some((step2, _, _)) = step_ortho(step1, forward, 0) {
-                                if self.cells[step2 as usize].is_none() {
-                                    push_unique(out, &mut count, step2);
-                                }
-                            }
-                        }
+                if let Some((step1, _, _)) = step_ortho(from, forward, 0)
+                    && self.cells[step1 as usize].is_none()
+                {
+                    push_unique(out, &mut count, step1);
+                    // 2 steps from starting pawn rank
+                    if c.sector == (piece.player as u8)
+                        && c.rank == 1
+                        && let Some((step2, _, _)) = step_ortho(step1, forward, 0)
+                        && self.cells[step2 as usize].is_none()
+                    {
+                        push_unique(out, &mut count, step2);
                     }
                 }
                 // Diagonal captures
                 for df in [-1i8, 1i8] {
-                    if let Some((cap, _, _)) = step_diag(from, forward, df) {
-                        if let Some(target) = self.cells[cap as usize] {
-                            if target.player != piece.player {
-                                push_unique(out, &mut count, cap);
-                            }
-                        }
+                    if let Some((cap, _, _)) = step_diag(from, forward, df)
+                        && let Some(target) = self.cells[cap as usize]
+                        && target.player != piece.player
+                    {
+                        push_unique(out, &mut count, cap);
                     }
                 }
                 if forward == 1 {
                     for cap in rosette_diag_neighbors(from).into_iter().flatten() {
-                        if let Some(target) = self.cells[cap as usize] {
-                            if target.player != piece.player {
-                                push_unique(out, &mut count, cap);
-                            }
+                        if let Some(target) = self.cells[cap as usize]
+                            && target.player != piece.player
+                        {
+                            push_unique(out, &mut count, cap);
                         }
                     }
                 }
@@ -311,10 +309,10 @@ impl GameState {
                         [(1, 0), (-1, 0)]
                     };
                     for &(pdr, pdf) in &perps {
-                        if let Some((dest, _, _)) = step_ortho(s2, pdr, pdf) {
-                            if self.cells[dest as usize].is_none_or(|t| t.player != piece.player) {
-                                push_unique(out, &mut count, dest);
-                            }
+                        if let Some((dest, _, _)) = step_ortho(s2, pdr, pdf)
+                            && self.cells[dest as usize].is_none_or(|t| t.player != piece.player)
+                        {
+                            push_unique(out, &mut count, dest);
                         }
                     }
                 }
@@ -331,17 +329,17 @@ impl GameState {
             }
             PieceKind::King => {
                 for &(dr, df) in &[(1, 0), (-1, 0), (0, 1), (0, -1)] {
-                    if let Some((dest, _, _)) = step_ortho(from, dr, df) {
-                        if self.cells[dest as usize].is_none_or(|t| t.player != piece.player) {
-                            push_unique(out, &mut count, dest);
-                        }
+                    if let Some((dest, _, _)) = step_ortho(from, dr, df)
+                        && self.cells[dest as usize].is_none_or(|t| t.player != piece.player)
+                    {
+                        push_unique(out, &mut count, dest);
                     }
                 }
                 for &(dr, df) in &[(1, 1), (1, -1), (-1, 1), (-1, -1)] {
-                    if let Some((dest, _, _)) = step_diag(from, dr, df) {
-                        if self.cells[dest as usize].is_none_or(|t| t.player != piece.player) {
-                            push_unique(out, &mut count, dest);
-                        }
+                    if let Some((dest, _, _)) = step_diag(from, dr, df)
+                        && self.cells[dest as usize].is_none_or(|t| t.player != piece.player)
+                    {
+                        push_unique(out, &mut count, dest);
                     }
                 }
                 for dest in rosette_diag_neighbors(from).into_iter().flatten() {
