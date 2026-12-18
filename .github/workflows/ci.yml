@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy
+      - name: Run Rust workspace unit tests
+        run: cargo test --workspace
+      - name: Run Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Build WASM release binary
+        run: cargo build -p tri-chess-wasm --target wasm32-unknown-unknown --release
+      - name: Verify WASM artifact
+        run: test -s target/wasm32-unknown-unknown/release/tri_chess_wasm.wasm

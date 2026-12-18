@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tri-Chess — 3-Player Hexagonal Chess (Rust + WASM)</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">♛</span>
+      <div>
+        <h1>Tri-Chess</h1>
+        <p class="subtitle">3-Player Hexagonal Chess · Rust <code>no_std</code> + WebAssembly</p>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <a href="docs.html?doc=GDD">GDD</a>
+      <a href="docs.html?doc=SDLC">SDLC</a>
+      <a href="docs.html?doc=AGILE-SPRINTS">Agile Sprints</a>
+      <a href="https://github.com/Mr-Kumar-Abhishek/tri-chess" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <section class="board-panel">
+      <div class="turn-banner" id="turnBanner">Loading WebAssembly engine…</div>
+      <div class="board-wrap">
+        <svg id="boardSvg" viewBox="-260 -260 520 520" role="img" aria-label="96-square 3-player hexagonal chess board"></svg>
+      </div>
+      <div class="seat-legend">
+        <span class="badge white" id="badge0">White</span>
+        <span class="badge crimson" id="badge1">Crimson</span>
+        <span class="badge obsidian" id="badge2">Obsidian</span>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h2>PvP Multiplayer Link</h2>
+        <p class="hint">Play 3-player PvP via live WebRTC P2P invite links or share async turn links after any move.</p>
+        <div class="btn-row">
+          <button id="btnCreateRoom" class="btn primary">Create PvP Room</button>
+          <button id="btnHotseat" class="btn">Local Hotseat</button>
+        </div>
+        <div id="pvpInfo" class="pvp-info hidden">
+          <div class="kv"><span>Room</span><code id="roomCode">—</code></div>
+          <div class="kv"><span>Your Seat</span><strong id="seatLabel">Host (White)</strong></div>
+          <div class="kv"><span>Peer Status</span><span id="peerStatus">Initializing…</span></div>
+          <div class="invite-group">
+            <label>Invite Crimson (Player 2)</label>
+            <div class="copy-row">
+              <input id="linkCrimson" type="text" readonly />
+              <button class="btn small" data-copy="linkCrimson">Copy</button>
+            </div>
+            <label>Invite Obsidian (Player 3)</label>
+            <div class="copy-row">
+              <input id="linkObsidian" type="text" readonly />
+              <button class="btn small" data-copy="linkObsidian">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Async Turn Link</h2>
+        <p class="hint">Every move is encoded in this URL so players can also take turns asynchronously without staying online.</p>
+        <div class="copy-row">
+          <input id="turnLink" type="text" readonly />
+          <button class="btn small" data-copy="turnLink">Copy</button>
+        </div>
+        <div class="btn-row" style="margin-top: 10px;">
+          <button id="btnNewGame" class="btn">Reset Match</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Move History</h2>
+        <ol id="moveList" class="move-list"></ol>
+      </div>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+name: Tri-Chess GitHub Pages (WASM)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "gh-pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy-gh-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Build tri-chess-wasm (release)
+        run: cargo build -p tri-chess-wasm --target wasm32-unknown-unknown --release
+      - name: Stage static site
+        shell: bash
+        run: |
+          rm -rf site
+          mkdir -p site/pkg site/docs
+          cp -r web/* site/
+          cp -r docs/* site/docs/
+          cp LICENSE site/LICENSE
+          cp target/wasm32-unknown-unknown/release/tri_chess_wasm.wasm site/pkg/tri_chess_wasm.wasm
+          touch site/.nojekyll
+          test -s site/index.html
+          test -s site/docs.html
+          test -s site/docs/GDD.md
+          test -s site/docs/SDLC.md
+          test -s site/docs/AGILE-SPRINTS.md
+          test -s site/pkg/tri_chess_wasm.wasm
+      - name: Deploy site to gh-pages branch
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd site
+          git init -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy Tri-Chess WASM & Docs (${GITHUB_SHA::7})"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin gh-pages

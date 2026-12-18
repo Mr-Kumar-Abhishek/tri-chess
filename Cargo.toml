@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/tri-chess-core",
+    "crates/tri-chess-wasm",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Abhishek Kumar <mr.kumar.abhishek@outlook.in>"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"
