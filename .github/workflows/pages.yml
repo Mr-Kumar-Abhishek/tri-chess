@@ -37,6 +37,7 @@ jobs:
           test -s site/docs/GDD.md
           test -s site/docs/SDLC.md
           test -s site/docs/AGILE-SPRINTS.md
+          test -s site/docs/COCOMO-2000-REPORT.md
           test -s site/pkg/tri_chess_wasm.wasm
       - name: Deploy site to gh-pages branch
         shell: bash

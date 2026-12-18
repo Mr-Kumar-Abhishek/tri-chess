@@ -7,6 +7,7 @@ A **3-player hexagonal chess** game built in zero-dependency `#![no_std]` **Rust
   - [Game Design Document (GDD)](docs/GDD.md)
   - [Software Development Life Cycle (SDLC)](docs/SDLC.md)
   - [Agile Sprints & Backlog](docs/AGILE-SPRINTS.md)
+  - [COCOMO II.2000 Cost & Effort Report](docs/COCOMO-2000-REPORT.md)
 
 ## Features
 - **96-Square Hexagonal Rosette Board:** 3 symmetric 8×4 wings (`White`, `Crimson`, `Obsidian`) with exact center-seam orthogonal/diagonal ray crossing and rosette center links.

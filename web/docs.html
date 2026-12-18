@@ -25,6 +25,7 @@
       <a href="docs.html?doc=GDD">GDD</a>
       <a href="docs.html?doc=SDLC">SDLC</a>
       <a href="docs.html?doc=AGILE-SPRINTS">Agile Sprints</a>
+      <a href="docs.html?doc=COCOMO">COCOMO II</a>
     </nav>
   </header>
   <main class="doc-shell">
@@ -38,6 +39,7 @@
       'GDD': 'docs/GDD.md',
       'SDLC': 'docs/SDLC.md',
       'AGILE-SPRINTS': 'docs/AGILE-SPRINTS.md',
+      'COCOMO': 'docs/COCOMO-2000-REPORT.md',
     };
     const key = new URLSearchParams(location.search).get('doc') || 'GDD';
     const file = ALLOWED[key] || ALLOWED['GDD'];
