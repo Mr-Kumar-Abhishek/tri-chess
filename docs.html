@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tri-Chess Engineering Docs</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .doc-shell { max-width: 920px; margin: 24px auto; padding: 0 20px 48px; }
+    .doc-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+    pre { background: #0b0f14; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.5; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">♛</span>
+      <div>
+        <h1>Tri-Chess Documentation</h1>
+        <p class="subtitle">GDD · SDLC · Agile Sprints</p>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <a href="./">Play Tri-Chess</a>
+      <a href="docs.html?doc=GDD">GDD</a>
+      <a href="docs.html?doc=SDLC">SDLC</a>
+      <a href="docs.html?doc=AGILE-SPRINTS">Agile Sprints</a>
+      <a href="docs.html?doc=COCOMO">COCOMO II</a>
+    </nav>
+  </header>
+  <main class="doc-shell">
+    <article class="doc-card">
+      <h2 id="docTitle">Loading…</h2>
+      <pre id="docBody"></pre>
+    </article>
+  </main>
+  <script>
+    const ALLOWED = {
+      'GDD': 'docs/GDD.md',
+      'SDLC': 'docs/SDLC.md',
+      'AGILE-SPRINTS': 'docs/AGILE-SPRINTS.md',
+      'COCOMO': 'docs/COCOMO-2000-REPORT.md',
+    };
+    const key = new URLSearchParams(location.search).get('doc') || 'GDD';
+    const file = ALLOWED[key] || ALLOWED['GDD'];
+    document.getElementById('docTitle').textContent = file;
+    fetch(file).then(r => r.text()).then(t => {
+      document.getElementById('docBody').textContent = t;
+    }).catch(e => {
+      document.getElementById('docBody').textContent = 'Failed to load ' + file + ': ' + e.message;
+    });
+  </script>
+</body>
+</html>
