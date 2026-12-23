@@ -76,3 +76,36 @@ $$E = B + 0.01 \sum_{j=1}^{5} SF_j = 0.91 + 0.01 \times 17.87 = 1.0887$$
 | **Construction** (SVG board, PeerJS PvP, TDD checks, mobile UI) | 58% | 1.58 | 37.5% | 1.89 |
 | **Transition** (CI/CD, `gh-pages`, live verification) | 12% | 0.33 | 12.5% | 0.63 |
 | **Total** | **100%** | **2.73** | **100%** | **5.04** |
+
+<!-- BEGIN_BRAIN_DATA_ADDENDUM -->
+
+---
+
+## Antigravity Brain Data & AI Session Telemetry (`COCOMO II.2000 AI-Tools Calibrated Addendum`)
+
+> Measured from `/home/userland/.gemini/antigravity-cli/brain` across **6** attributed AI session(s) and enriched via `gh` for `Mr-Kumar-Abhishek/tri-chess`.
+
+| Metric | Value |
+| :--- | ---: |
+| **GitHub Repository (`gh`)** | [`Mr-Kumar-Abhishek/tri-chess`](https://github.com/Mr-Kumar-Abhishek/tri-chess) (Public, `44 KB` on GitHub) |
+| **Primary Language (`gh`)** | `Rust` |
+| **Attributed AI Sessions** | **6** |
+| **Deduplicated Brain Data** | **0.36 MB** (`372.5 KB`) |
+| **Raw Brain On-Disk Footprint** | 1.07 MB (`1,090.9 KB`) |
+| **Estimated AI Tokens (`chars / 4`)** | **26,529** tokens |
+| **Recorded Tool Calls** | 0 |
+| **Brain Density (`KB / Code SLOC`)** | `0.21 KB/SLOC` (`14.8 tokens/SLOC`) |
+| **Brain-to-GitHub Repo Size Ratio** | `8.47x` |
+| **COCOMO II.2000 AI-Tools Calibrated Cost** | **$11,944** (`10,15,220 INR`, `1.06 PM`) |
+| **Brain-Weighted Pro LLM Allocation (0.43% share)** | **$2** (`128 INR`) |
+
+### Brain Data Category Breakdown (Deduplicated)
+
+| Brain Category | Size (KB) | Size (MB) | Share |
+| :--- | ---: | ---: | ---: |
+| Transcripts (`transcript_full.jsonl`) | 268.8 KB | 0.26 MB | 72.2% |
+| Steps, Tasks & Messages | 101.8 KB | 0.10 MB | 27.3% |
+| Scratch Scripts (`scratch/`) | 1.0 KB | 0.00 MB | 0.3% |
+| Artifacts & Media (`.md`, `.png`, `.jpg`) | 0.9 KB | 0.00 MB | 0.2% |
+
+<!-- END_BRAIN_DATA_ADDENDUM -->
